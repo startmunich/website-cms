@@ -1,6 +1,8 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
 
+import {textBlock} from '../objects/rich-text'
+
 export const postType = defineType({
   name: 'post',
   title: 'Post',
@@ -54,13 +56,51 @@ export const postType = defineType({
       options: {hotspot: true},
       description: 'The cover image displayed at the top of the post.',
       validation: (rule) => rule.required(),
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alt text',
+          type: 'string',
+          description: 'Describe what the photo shows for people who cannot see it.',
+          validation: (rule) => rule.max(160).warning('Add alt text for accessibility'),
+        }),
+      ],
+    }),
+    defineField({
+      name: 'theme',
+      title: 'Look',
+      type: 'string',
+      description:
+        'Render the post in a sub-brand’s colours, e.g. START Hack for a hackathon recap. Defaults to START Munich.',
+      options: {
+        list: [
+          {title: 'START Munich', value: 'default'},
+          {title: 'START Hack Munich', value: 'rtsh'},
+          {title: 'START Labs', value: 'labs'},
+          {title: 'Road to START Summit', value: 'rtss'},
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'default',
     }),
     defineField({
       name: 'body',
       title: 'Content',
       type: 'array',
-      of: [defineArrayMember({type: 'block'})],
-      description: 'The main content of the post.',
+      of: [
+        textBlock,
+        defineArrayMember({type: 'postImage'}),
+        defineArrayMember({type: 'videoEmbed'}),
+        defineArrayMember({type: 'imageGallery'}),
+        defineArrayMember({type: 'twoColumn'}),
+        defineArrayMember({type: 'statsRow'}),
+        defineArrayMember({type: 'cardGrid'}),
+        defineArrayMember({type: 'partnerGrid'}),
+        defineArrayMember({type: 'linkedinPosts'}),
+        defineArrayMember({type: 'callToAction'}),
+      ],
+      description:
+        'The main content of the post. Use the + button to add videos, galleries, partner logos, card sections and more.',
       validation: (rule) => rule.required(),
     }),
     defineField({
