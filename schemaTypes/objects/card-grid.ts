@@ -26,6 +26,21 @@ export const cardGridType = defineType({
     }),
     defineField({name: 'intro', title: 'Intro', type: 'text', rows: 3}),
     defineField({
+      name: 'size',
+      title: 'Card size',
+      type: 'string',
+      description: 'Compact fits more, smaller cards in a row, e.g. for a food or sponsor list.',
+      options: {
+        list: [
+          {title: 'Regular', value: 'regular'},
+          {title: 'Compact', value: 'compact'},
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: 'regular',
+    }),
+    defineField({
       name: 'cards',
       title: 'Cards',
       type: 'array',
@@ -42,6 +57,19 @@ export const cardGridType = defineType({
               validation: (rule) => rule.required(),
             }),
             defineField({name: 'text', title: 'Text', type: 'text', rows: 3}),
+            defineField({
+              name: 'credit',
+              title: 'By',
+              type: 'string',
+              description: 'Optional maker or supplier, e.g. “momento – italian way of life”.',
+            }),
+            defineField({
+              name: 'link',
+              title: 'Link',
+              type: 'url',
+              description: 'Optional website or Instagram of the maker.',
+              validation: (rule) => rule.uri({scheme: ['https']}),
+            }),
             defineField({name: 'image', title: 'Image', type: 'postImage'}),
           ],
           preview: {select: {title: 'title', subtitle: 'text', media: 'image'}},

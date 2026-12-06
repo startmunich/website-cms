@@ -45,15 +45,17 @@ export const partnerGridType = defineType({
               name: 'logo',
               title: 'Logo',
               type: 'image',
-              description: 'Prefer a transparent logo that reads on a dark background.',
-              validation: (rule) => rule.required(),
+              description:
+                'Prefer a transparent logo that reads on a dark background. Without a logo the name is shown instead.',
+              validation: (rule) => rule.required().warning('Add a logo if you have one'),
             }),
             defineField({name: 'url', title: 'Website', type: 'url'}),
             defineField({
               name: 'role',
               title: 'Role',
               type: 'string',
-              description: 'Optional, e.g. “Challenge partner” or “Food partner”.',
+              description:
+                'Partners with the same role are grouped under it, e.g. “Challenge partners” or “Food & drinks”.',
             }),
           ],
           preview: {select: {title: 'name', subtitle: 'role', media: 'logo'}},

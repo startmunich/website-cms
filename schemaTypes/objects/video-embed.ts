@@ -44,6 +44,23 @@ export const videoEmbedType = defineType({
         }),
     }),
     defineField({
+      name: 'orientation',
+      title: 'Format',
+      type: 'string',
+      description:
+        'Portrait for phone-shot reels (9:16). Put a portrait video in a “Two columns” block to use the space next to it.',
+      options: {
+        list: [
+          {title: 'Landscape (16:9)', value: 'landscape'},
+          {title: 'Portrait (9:16)', value: 'portrait'},
+          {title: 'Square (1:1)', value: 'square'},
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: 'landscape',
+    }),
+    defineField({
       name: 'poster',
       title: 'Poster image',
       type: 'image',
