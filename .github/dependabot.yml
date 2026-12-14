@@ -59,13 +59,17 @@ updates:
         update-types:
           - version-update:semver-major
     groups:
-      # Split by semver rather than by package name. Dependabot resolves a
-      # dependency matching several groups into "the first group that it
-      # matches", so a `patch` group alongside name-based groups for sanity,
-      # react and eslint would make the outcome depend on YAML ordering.
-      # Semver groups are mutually exclusive by construction, so every
-      # dependency lands somewhere predictable.
-      #
+      # Sanity packages are versioned in lockstep and must bump together:
+      # sanity 7 with @sanity/vision 6 (or vice versa) fails CI, which is
+      # what happened when Dependabot split the v7 major into PRs #43/#44.
+      # This group is listed first so it wins over the semver groups below
+      # (Dependabot uses the first group a dependency matches).
+      sanity:
+        applies-to: version-updates
+        patterns:
+          - sanity
+          - '@sanity/*'
+      # Everything else splits by semver rather than by package name.
       # Keeping patch separate from minor means the high-volume, low-risk
       # patch PR does not hold up a minor bump that is worth reading. Majors
       # match neither group and so get an individual PR, which is what leaves
