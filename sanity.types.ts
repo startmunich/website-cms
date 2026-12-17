@@ -22,6 +22,205 @@ export type SanityImageAssetReference = {
   [internalGroqTypeReferenceTo]?: 'sanity.imageAsset'
 }
 
+export type Logo = {
+  asset?: SanityImageAssetReference
+  media?: unknown // Unable to locate the referenced type "logo.media" in schema
+  hotspot?: SanityImageHotspot
+  crop?: SanityImageCrop
+  _type: 'image'
+}
+
+export type CallToAction = {
+  _type: 'callToAction'
+  heading: string
+  text?: string
+  label: string
+  url: string
+}
+
+export type LinkedinPosts = {
+  _type: 'linkedinPosts'
+  heading?: string
+  posts?: Array<string>
+}
+
+export type PartnerReference = {
+  _ref: string
+  _type: 'reference'
+  _weak?: boolean
+  [internalGroqTypeReferenceTo]?: 'partner'
+}
+
+export type PartnerGrid = {
+  _type: 'partnerGrid'
+  heading: string
+  intro?: string
+  partners: Array<
+    | ({
+        _key: string
+      } & PartnerReference)
+    | {
+        name: string
+        logo: Logo
+        url?: string
+        role?: string
+        _type: 'customPartner'
+        _key: string
+      }
+  >
+}
+
+export type CardGrid = {
+  _type: 'cardGrid'
+  eyebrow?: string
+  heading: string
+  intro?: string
+  size?: 'regular' | 'compact'
+  cards: Array<{
+    title: string
+    text?: string
+    credit?: string
+    link?: string
+    image?: PostImage
+    _type: 'card'
+    _key: string
+  }>
+}
+
+export type StatsRow = {
+  _type: 'statsRow'
+  stats: Array<{
+    value: string
+    label: string
+    _type: 'stat'
+    _key: string
+  }>
+}
+
+export type TwoColumn = {
+  _type: 'twoColumn'
+  left: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>
+          text?: string
+          _type: 'span'
+          _key: string
+        }>
+        style?: 'normal' | 'h2' | 'h3' | 'blockquote'
+        listItem?: 'bullet' | 'number'
+        markDefs?: Array<{
+          href?: string
+          _type: 'link'
+          _key: string
+        }>
+        level?: number
+        _type: 'block'
+        _key: string
+      }
+    | ({
+        _key: string
+      } & PostImage)
+    | ({
+        _key: string
+      } & VideoEmbed)
+    | ({
+        _key: string
+      } & PartnerGrid)
+    | ({
+        _key: string
+      } & CardGrid)
+    | ({
+        _key: string
+      } & StatsRow)
+  >
+  right: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>
+          text?: string
+          _type: 'span'
+          _key: string
+        }>
+        style?: 'normal' | 'h2' | 'h3' | 'blockquote'
+        listItem?: 'bullet' | 'number'
+        markDefs?: Array<{
+          href?: string
+          _type: 'link'
+          _key: string
+        }>
+        level?: number
+        _type: 'block'
+        _key: string
+      }
+    | ({
+        _key: string
+      } & PostImage)
+    | ({
+        _key: string
+      } & VideoEmbed)
+    | ({
+        _key: string
+      } & PartnerGrid)
+    | ({
+        _key: string
+      } & CardGrid)
+    | ({
+        _key: string
+      } & StatsRow)
+  >
+  ratio?: 'equal' | 'narrowLeft' | 'narrowRight'
+  verticalAlign?: 'start' | 'center'
+}
+
+export type ImageGallery = {
+  _type: 'imageGallery'
+  heading?: string
+  images: Array<
+    {
+      _key: string
+    } & PostImage
+  >
+  layout?: 'grid' | 'featured'
+}
+
+export type SanityFileAssetReference = {
+  _ref: string
+  _type: 'reference'
+  _weak?: boolean
+  [internalGroqTypeReferenceTo]?: 'sanity.fileAsset'
+}
+
+export type VideoEmbed = {
+  _type: 'videoEmbed'
+  title: string
+  file?: {
+    asset?: SanityFileAssetReference
+    media?: unknown
+    _type: 'file'
+  }
+  url?: string
+  orientation?: 'landscape' | 'portrait' | 'square'
+  poster?: {
+    asset?: SanityImageAssetReference
+    media?: unknown
+    hotspot?: SanityImageHotspot
+    crop?: SanityImageCrop
+    _type: 'image'
+  }
+  caption?: string
+}
+
+export type PostImage = {
+  _type: 'postImage'
+  asset?: SanityImageAssetReference
+  media?: unknown
+  hotspot?: SanityImageHotspot
+  crop?: SanityImageCrop
+  alt: string
+  caption?: string
+}
+
 export type NewsItem = {
   _id: string
   _type: 'newsItem'
@@ -238,26 +437,57 @@ export type Post = {
     media?: unknown
     hotspot?: SanityImageHotspot
     crop?: SanityImageCrop
+    alt?: string
     _type: 'image'
   }
-  body: Array<{
-    children?: Array<{
-      marks?: Array<string>
-      text?: string
-      _type: 'span'
-      _key: string
-    }>
-    style?: 'normal' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'blockquote'
-    listItem?: 'bullet' | 'number'
-    markDefs?: Array<{
-      href?: string
-      _type: 'link'
-      _key: string
-    }>
-    level?: number
-    _type: 'block'
-    _key: string
-  }>
+  theme?: 'default' | 'rtsh' | 'labs' | 'rtss'
+  body: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>
+          text?: string
+          _type: 'span'
+          _key: string
+        }>
+        style?: 'normal' | 'h2' | 'h3' | 'blockquote'
+        listItem?: 'bullet' | 'number'
+        markDefs?: Array<{
+          href?: string
+          _type: 'link'
+          _key: string
+        }>
+        level?: number
+        _type: 'block'
+        _key: string
+      }
+    | ({
+        _key: string
+      } & PostImage)
+    | ({
+        _key: string
+      } & VideoEmbed)
+    | ({
+        _key: string
+      } & ImageGallery)
+    | ({
+        _key: string
+      } & TwoColumn)
+    | ({
+        _key: string
+      } & StatsRow)
+    | ({
+        _key: string
+      } & CardGrid)
+    | ({
+        _key: string
+      } & PartnerGrid)
+    | ({
+        _key: string
+      } & LinkedinPosts)
+    | ({
+        _key: string
+      } & CallToAction)
+  >
   publishedAt: string
   author: AuthorReference
 }
@@ -277,6 +507,44 @@ export type Author = {
     _type: 'image'
   }
   linkedin: string
+}
+
+export type SanityReleaseMetadata = {
+  _type: 'sanity.releaseMetadata'
+  title?: string
+  description?: string
+  releaseType: 'asap' | 'scheduled' | 'undecided'
+  intendedPublishAt?: string
+  cardinality?: 'many' | 'one'
+}
+
+export type SystemRelease = {
+  _id: string
+  _type: 'system.release'
+  _createdAt: string
+  _updatedAt: string
+  _rev: string
+  name?: string
+  state?:
+    | 'active'
+    | 'archiving'
+    | 'unarchiving'
+    | 'archived'
+    | 'published'
+    | 'publishing'
+    | 'scheduled'
+    | 'scheduling'
+  error?: {
+    message?: string
+  }
+  publishAt?: string
+  publishedAt?: string
+  metadata?: SanityReleaseMetadata
+  finalDocumentStates?: Array<{
+    id?: string
+    _key: string
+  }>
+  userId?: string
 }
 
 export type SanityImagePaletteSwatch = {
@@ -378,6 +646,18 @@ export type Geopoint = {
 
 export type AllSanitySchemaTypes =
   | SanityImageAssetReference
+  | Logo
+  | CallToAction
+  | LinkedinPosts
+  | PartnerReference
+  | PartnerGrid
+  | CardGrid
+  | StatsRow
+  | TwoColumn
+  | ImageGallery
+  | SanityFileAssetReference
+  | VideoEmbed
+  | PostImage
   | NewsItem
   | SanityImageCrop
   | SanityImageHotspot
@@ -389,6 +669,8 @@ export type AllSanitySchemaTypes =
   | AuthorReference
   | Post
   | Author
+  | SanityReleaseMetadata
+  | SystemRelease
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
