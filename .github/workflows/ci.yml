@@ -44,8 +44,8 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          # Matches the version in update-skills.yml, so local and CI agree.
-          node-version: '24'
+          # .nvmrc is the single source, so local, CI and update-skills agree.
+          node-version-file: .nvmrc
           cache: npm
 
       # `npm ci` rather than `npm install`: CI installs exactly what the

@@ -54,5 +54,8 @@
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs,json,md}": "prettier --write"
+  },
+  "engines": {
+    "node": "26"
   }
 }
