@@ -1,0 +1,23 @@
+name: Bug
+description: The Studio, a schema type or its validation behaves wrongly.
+labels: [bug]
+body:
+  - type: input
+    id: type
+    attributes:
+      label: Document or object type(s)
+      placeholder: post, partner, statsRow
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did in the Studio, what you saw, what you expected. Screenshots help. This repo is public, so no tokens, emails or member names.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      placeholder: |
+        1. Open Post → …
+        2. …
