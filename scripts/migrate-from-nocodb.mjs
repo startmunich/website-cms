@@ -9,7 +9,7 @@
  *
  * The Waitlist table is deliberately NOT migrated: it holds 303 real email
  * addresses and the `production` dataset is world-readable without a token.
- * See `docs/nocodb-migration.md`.
+ * See https://github.com/startmunich/website/blob/main/docs/nocodb-migration.md.
  *
  * Idempotent: every document is matched on `legacyId` first, so a re-run
  * patches the existing document instead of creating a duplicate.
