@@ -1,0 +1,16 @@
+name: Feature request
+description: A new content type, field, block or Studio improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What should editors be able to do?
+      description: The content or workflow you need, and which website page shows it.
+    validations:
+      required: true
+  - type: textarea
+    id: website
+    attributes:
+      label: Website change needed
+      description: Schema changes usually need a matching query and component change in startmunich/website. Link the issue there if one exists.
