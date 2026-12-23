@@ -17,20 +17,21 @@ intro.
 
 Node comes from `.nvmrc` (`fnm use` / `nvm use`; CI reads the same file). npm only.
 
-| Command                  | What it does                                                                                                                     |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `npm ci`                 | Install exactly what `package-lock.json` pins (also installs the husky hooks)                                                    |
-| `npm run dev`            | Studio on http://localhost:3333 (sign in with your Sanity account; it edits the real `production` dataset)                       |
-| `npm run typecheck`      | `tsc --noEmit`                                                                                                                   |
-| `npm run lint`           | ESLint (`@sanity/eslint-config-studio`, see `eslint.config.mjs`)                                                                 |
-| `npm run format:check`   | Prettier check. Fix with `npx prettier --write .`                                                                                |
-| `npm run build`          | `sanity build` into `dist/`. Also re-extracts the schema, so it catches schema errors `tsc` misses                               |
-| `npm run typegen`        | Extract the schema to `schema.json`, then regenerate `sanity.types.ts` from it. Run after every schema change and commit both    |
-| `npm run deploy`         | `sanity deploy`: publish the Studio to Sanity's hosting. Manual, needs a logged-in Sanity account with deploy rights (see below) |
-| `npm run deploy-graphql` | `sanity graphql deploy`. Manual; the website uses GROQ, not GraphQL                                                              |
+| Command                  | What it does                                                                                                                  |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `npm ci`                 | Install exactly what `package-lock.json` pins (also installs the husky hooks)                                                 |
+| `npm run dev`            | Studio on http://localhost:3333 (sign in with your Sanity account; it edits the real `production` dataset)                    |
+| `npm run typecheck`      | `tsc --noEmit`                                                                                                                |
+| `npm run lint`           | ESLint (`@sanity/eslint-config-studio`, see `eslint.config.mjs`)                                                              |
+| `npm run format:check`   | Prettier check. Fix with `npx prettier --write .`                                                                             |
+| `npm run build`          | `sanity build` into `dist/`. Also re-extracts the schema, so it catches schema errors `tsc` misses                            |
+| `npm run typegen`        | Extract the schema to `schema.json`, then regenerate `sanity.types.ts` from it. Run after every schema change and commit both |
+| `npm run deploy`         | `sanity deploy`: publish the Studio to Sanity's hosting. Runs in CI on every push to `main`; never run it locally (see below) |
+| `npm run deploy-graphql` | `sanity graphql deploy`. Manual; the website uses GROQ, not GraphQL                                                           |
 
 **CI** (`.github/workflows/ci.yml`, job `ci`, required on `main`) runs `npm ci`, `typecheck`,
-`lint`, `format:check` and `build`. Run the same four before you push:
+`lint`, `format:check` and `build`. `deploy.yml` calls the same workflow before it deploys. Run
+the same four before you push:
 
 ```bash
 npm run typecheck && npm run lint && npm run format:check && npm run build
@@ -91,19 +92,33 @@ The website does **not** import `schema.json` or `sanity.types.ts`. It has its o
 2. In `startmunich/website`: update the projection in `sanity/queries.ts`, the projection
    interface and `transform*` function, and (for a new Post block) the renderer in
    `components/site/post-body.tsx`. Link the two PRs.
-3. After merge, deploy the Studio (`npm run deploy`) so editors see the new fields.
+3. Merging to `main` deploys the Studio and its schema (`deploy.yml`), so editors see the new
+   fields a few minutes later. Check that the `Deploy` run on `main` passed.
 
 Renaming or removing a field orphans the data already stored under the old name. Prefer adding a
 field, migrating documents (with the user's go-ahead), then removing the old one. Never make the
-website rely on a field before the Studio that writes it is deployed.
+website rely on a field before the Studio that writes it is deployed, so merge the Studio PR and wait
+for its `Deploy` run first.
 
 ## Deploy
 
-**Not automated.** Nothing in CI deploys. `npm run deploy` publishes the Studio to Sanity's hosting
-using `deployment.appId` in `sanity.cli.ts`; it needs a human logged into Sanity
-(`npx sanity login`) with deploy rights. `deployment.autoUpdates: true` means the hosted Studio
-picks up new Sanity patch/minor releases on its own, so a dependency bump here does not need a
-redeploy, but a schema change does. Ask the user before deploying.
+**Automatic on merge to `main`.** `.github/workflows/deploy.yml` runs on every push to `main` (and
+on manual `workflow_dispatch`): it calls `ci.yml`, and once `ci` passes it runs
+`npx sanity deploy -y --schema-required` in the `production` GitHub environment. That builds the
+Studio, uploads it to the hosted Studio at <https://startmunich.sanity.studio> (the app in
+`deployment.appId` in `sanity.cli.ts`, so no prompts) and deploys the workspace schema in the same
+run. Deploys never overlap (concurrency group `deploy-studio-production`).
+
+It authenticates with the `SANITY_AUTH_TOKEN` repository secret, a project API token with the
+**Deploy Studio** role named `github-actions-website-cms`. If the secret is missing, the deploy job
+skips with a notice instead of failing. To rotate it: sanity.io/manage → project `j77hk8qc` → API →
+Tokens → Add API token (Deploy Studio), then `gh secret set SANITY_AUTH_TOKEN -R
+startmunich/website-cms` and paste it at the prompt. Delete the old token afterwards.
+
+**Agents never run `npm run deploy`, `sanity deploy` or `sanity schema deploy` locally**, and
+`.claude/settings.json` denies them. To redeploy without a code change, ask the user to run the
+`Deploy` workflow from the Actions tab. `deployment.autoUpdates: true` means the hosted Studio picks
+up new Sanity patch/minor releases on its own, between deploys.
 
 ## Rules
 
@@ -126,5 +141,5 @@ redeploy, but a schema change does. Ask the user before deploying.
   Commit too (`feat(schema): …`, `fix(studio): …`, `chore(repo): …`).
 - Required check: `ci`. Never bypass checks with `--admin`.
 - Fill in the PR template's "How it was verified" honestly.
-- `.claude/settings.json` pre-approves the check commands and denies deploys, dataset writes, the
-  migration script, reading `.env` and force pushes.
+- `.claude/settings.json` pre-approves the check commands and denies local deploys, dataset writes,
+  the migration script, reading `.env` and force pushes. Deploys happen only in `deploy.yml`.

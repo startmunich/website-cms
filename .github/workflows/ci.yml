@@ -19,6 +19,9 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # deploy.yml calls this workflow so the Studio only deploys after the same
+  # checks pass on the exact commit being deployed.
+  workflow_call:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
