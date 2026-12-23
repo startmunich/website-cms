@@ -35,9 +35,15 @@ The Studio runs at [http://localhost:3333](http://localhost:3333).
 | `npm run typecheck`      | Typecheck with `tsc`                         |
 | `npm run lint`           | Lint with ESLint                             |
 | `npm run format:check`   | Check formatting with Prettier               |
-| `npm run deploy`         | Deploy the Studio (manual)                   |
+| `npm run deploy`         | Deploy the Studio (CI does this on merge)    |
 | `npm run deploy-graphql` | Deploy the GraphQL API                       |
 | `npm run typegen`        | Regenerate `sanity.types.ts` from the schema |
+
+## Deploys
+
+Every merge to `main` deploys the Studio and its schema to
+[startmunich.sanity.studio](https://startmunich.sanity.studio) through
+`.github/workflows/deploy.yml`, after CI passes. Nobody needs to run `npm run deploy` by hand.
 
 ## Content models
 
